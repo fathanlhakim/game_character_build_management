@@ -38,16 +38,17 @@ struct elemenBuild {
     adrBuild prev;
 };
 
-// List Utama (Parent List)
+// List Utama (Parent List) + counter auto-increment ID
 struct ListKarakter {
     adrKarakter first;
     adrKarakter last;
+    int nextId;
 };
 
 // ================= PRIMITIVE PARENT (KARAKTER) =================
 void createListKarakter(ListKarakter &L);
 bool isEmptyKarakter(ListKarakter L);
-adrKarakter createElemenKarakter(int id, string nama, string role, int level);
+adrKarakter createElemenKarakter(string nama, string role, int level);
 
 void insertFirstKarakter(ListKarakter &L, adrKarakter p);
 void insertLastKarakter(ListKarakter &L, adrKarakter p);
@@ -56,6 +57,7 @@ void insertAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter p);
 void deleteFirstKarakter(ListKarakter &L, adrKarakter &p);
 void deleteLastKarakter(ListKarakter &L, adrKarakter &p);
 void deleteAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter &p);
+void deleteKarakterByValue(ListKarakter &L, int id, adrKarakter &p);
 
 adrKarakter findKarakter(ListKarakter L, int id);
 void printKarakter(ListKarakter L);
@@ -71,6 +73,7 @@ void insertAfterBuild(adrKarakter &p, adrBuild prec, adrBuild q);
 void deleteFirstBuild(adrKarakter &p, adrBuild &q);
 void deleteLastBuild(adrKarakter &p, adrBuild &q);
 void deleteAfterBuild(adrKarakter &p, adrBuild prec, adrBuild &q);
+void deleteBuildByValue(adrKarakter &p, string namaBuild, adrBuild &q);
 
 adrBuild findBuild(adrKarakter p, string namaBuild);
 void printBuild(adrKarakter p);
