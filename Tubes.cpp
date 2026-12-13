@@ -1,10 +1,11 @@
-#include "Tubes.h"
+#include "tubes.h"
 
 // ================= PRIMITIVE PARENT (KARAKTER) =================
 
 void createListKarakter(ListKarakter &L) {
     L.first = nullptr;
     L.last = nullptr;
+    L.nextId = 101;
 }
 
 bool isEmptyKarakter(ListKarakter L) {
@@ -15,9 +16,13 @@ bool isEmptyKarakter(ListKarakter L) {
     }
 }
 
-adrKarakter createElemenKarakter(int id, string nama, string role, int level) {
+adrKarakter createElemenKarakter(string nama, string role, int level) {
+    if (level <= 0 || nama == "" || role == "") {
+        cout << "Error createElemenKarakter: Data karakter tidak valid!" << endl;
+        return nullptr;
+    }
     adrKarakter p = new elemenKarakter;
-    p->info.idKarakter = id;
+    p->info.idKarakter = 0;
     p->info.nama = nama;
     p->info.role = role;
     p->info.level = level;
@@ -28,6 +33,13 @@ adrKarakter createElemenKarakter(int id, string nama, string role, int level) {
 }
 
 void insertFirstKarakter(ListKarakter &L, adrKarakter p) {
+    if (p == nullptr) {
+        cout << "Error insertFirstKarakter: Elemen karakter tidak valid (nullptr)." << endl;
+        return;
+    }
+    p->info.idKarakter = L.nextId;
+    L.nextId++;
+
     if (isEmptyKarakter(L)) {
         L.first = p;
         L.last = p;
@@ -39,6 +51,13 @@ void insertFirstKarakter(ListKarakter &L, adrKarakter p) {
 }
 
 void insertLastKarakter(ListKarakter &L, adrKarakter p) {
+    if (p == nullptr) {
+        cout << "Error insertLastKarakter: Elemen karakter tidak valid (nullptr)." << endl;
+        return;
+    }
+    p->info.idKarakter = L.nextId;
+    L.nextId++;
+
     if (isEmptyKarakter(L)) {
         L.first = p;
         L.last = p;
@@ -50,11 +69,20 @@ void insertLastKarakter(ListKarakter &L, adrKarakter p) {
 }
 
 void insertAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter p) {
-    if (prec == nullptr) {
-        cout << "Elemen acuan (prec) tidak valid." << endl;
-    } else if (prec == L.last) {
+    if (p == nullptr) {
+        cout << "Error insertAfterKarakter: Elemen karakter baru tidak valid (nullptr)." << endl;
+        return;
+    }
+    if (isEmptyKarakter(L) || prec == nullptr) {
+        cout << "Error insertAfterKarakter: Elemen acuan (prec) tidak ditemukan atau list kosong." << endl;
+        return;
+    }
+    if (prec == L.last) {
         insertLastKarakter(L, p);
     } else {
+        p->info.idKarakter = L.nextId;
+        L.nextId++;
+
         p->next = prec->next;
         p->prev = prec;
         prec->next->prev = p;
@@ -64,7 +92,7 @@ void insertAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter p) {
 
 void deleteFirstKarakter(ListKarakter &L, adrKarakter &p) {
     if (isEmptyKarakter(L)) {
-        cout << "List karakter kosong, tidak ada yang dapat dihapus." << endl;
+        cout << "Error deleteFirstKarakter: List karakter kosong, tidak ada yang dapat dihapus." << endl;
         p = nullptr;
     } else {
         p = L.first;
@@ -87,7 +115,7 @@ void deleteFirstKarakter(ListKarakter &L, adrKarakter &p) {
 
 void deleteLastKarakter(ListKarakter &L, adrKarakter &p) {
     if (isEmptyKarakter(L)) {
-        cout << "List karakter kosong, tidak ada yang dapat dihapus." << endl;
+        cout << "Error deleteLastKarakter: List karakter kosong, tidak ada yang dapat dihapus." << endl;
         p = nullptr;
     } else {
         p = L.last;
@@ -109,8 +137,14 @@ void deleteLastKarakter(ListKarakter &L, adrKarakter &p) {
 }
 
 void deleteAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter &p) {
-    if (isEmptyKarakter(L) || prec == nullptr || prec->next == nullptr) {
-        cout << "Penghapusan setelah elemen tersebut tidak dapat dilakukan." << endl;
+    if (isEmptyKarakter(L)) {
+        cout << "Error deleteAfterKarakter: List karakter kosong." << endl;
+        p = nullptr;
+    } else if (prec == nullptr) {
+        cout << "Error deleteAfterKarakter: Elemen acuan (prec) tidak valid." << endl;
+        p = nullptr;
+    } else if (prec->next == nullptr) {
+        cout << "Error deleteAfterKarakter: Tidak ada elemen karakter setelah acuan tersebut." << endl;
         p = nullptr;
     } else if (prec->next == L.last) {
         deleteLastKarakter(L, p);
@@ -129,7 +163,30 @@ void deleteAfterKarakter(ListKarakter &L, adrKarakter prec, adrKarakter &p) {
     }
 }
 
+void deleteKarakterByValue(ListKarakter &L, int id, adrKarakter &p) {
+    p = nullptr;
+    if (isEmptyKarakter(L)) {
+        cout << "Error deleteKarakterByValue: List karakter kosong." << endl;
+        return;
+    }
+    adrKarakter target = findKarakter(L, id);
+    if (target == nullptr) {
+        cout << "Error deleteKarakterByValue: Karakter dengan ID " << id << " tidak ditemukan." << endl;
+        return;
+    }
+    if (target == L.first) {
+        deleteFirstKarakter(L, p);
+    } else if (target == L.last) {
+        deleteLastKarakter(L, p);
+    } else {
+        deleteAfterKarakter(L, target->prev, p);
+    }
+}
+
 adrKarakter findKarakter(ListKarakter L, int id) {
+    if (isEmptyKarakter(L) || id <= 0) {
+        return nullptr;
+    }
     adrKarakter temp = L.first;
     while (temp != nullptr) {
         if (temp->info.idKarakter == id) {
@@ -165,6 +222,10 @@ bool isEmptyBuild(adrKarakter p) {
 }
 
 adrBuild createElemenBuild(string namaBuild, string equipment, int totalDamage) {
+    if (namaBuild == "" || equipment == "" || totalDamage < 0) {
+        cout << "Error createElemenBuild: Data build tidak valid!" << endl;
+        return nullptr;
+    }
     adrBuild q = new elemenBuild;
     q->info.namaBuild = namaBuild;
     q->info.equipment = equipment;
@@ -175,7 +236,18 @@ adrBuild createElemenBuild(string namaBuild, string equipment, int totalDamage) 
 }
 
 void insertFirstBuild(adrKarakter &p, adrBuild q) {
-    if (p == nullptr) return;
+    if (p == nullptr) {
+        cout << "Error insertFirstBuild: Karakter tujuan tidak ditemukan (nullptr)." << endl;
+        return;
+    }
+    if (q == nullptr) {
+        cout << "Error insertFirstBuild: Elemen build tidak valid (nullptr)." << endl;
+        return;
+    }
+    if (findBuild(p, q->info.namaBuild) != nullptr) {
+        cout << "Error insertFirstBuild: Nama build sudah ada pada karakter ini." << endl;
+        return;
+    }
     if (isEmptyBuild(p)) {
         p->firstBuild = q;
     } else {
@@ -186,7 +258,18 @@ void insertFirstBuild(adrKarakter &p, adrBuild q) {
 }
 
 void insertLastBuild(adrKarakter &p, adrBuild q) {
-    if (p == nullptr) return;
+    if (p == nullptr) {
+        cout << "Error insertLastBuild: Karakter tujuan tidak ditemukan (nullptr)." << endl;
+        return;
+    }
+    if (q == nullptr) {
+        cout << "Error insertLastBuild: Elemen build tidak valid (nullptr)." << endl;
+        return;
+    }
+    if (findBuild(p, q->info.namaBuild) != nullptr) {
+        cout << "Error insertLastBuild: Nama build sudah ada pada karakter ini." << endl;
+        return;
+    }
     if (isEmptyBuild(p)) {
         p->firstBuild = q;
     } else {
@@ -200,8 +283,20 @@ void insertLastBuild(adrKarakter &p, adrBuild q) {
 }
 
 void insertAfterBuild(adrKarakter &p, adrBuild prec, adrBuild q) {
-    if (p == nullptr || prec == nullptr) {
-        cout << "Parent atau build acuan tidak valid." << endl;
+    if (p == nullptr) {
+        cout << "Error insertAfterBuild: Karakter tujuan tidak ditemukan (nullptr)." << endl;
+        return;
+    }
+    if (prec == nullptr || isEmptyBuild(p)) {
+        cout << "Error insertAfterBuild: Build acuan (prec) tidak valid atau karakter belum punya build." << endl;
+        return;
+    }
+    if (q == nullptr) {
+        cout << "Error insertAfterBuild: Elemen build baru tidak valid (nullptr)." << endl;
+        return;
+    }
+    if (findBuild(p, q->info.namaBuild) != nullptr) {
+        cout << "Error insertAfterBuild: Nama build sudah ada pada karakter ini." << endl;
         return;
     }
     q->next = prec->next;
@@ -213,7 +308,11 @@ void insertAfterBuild(adrKarakter &p, adrBuild prec, adrBuild q) {
 }
 
 void deleteFirstBuild(adrKarakter &p, adrBuild &q) {
-    if (p == nullptr || isEmptyBuild(p)) {
+    if (p == nullptr) {
+        cout << "Error deleteFirstBuild: Karakter tidak ditemukan (nullptr)." << endl;
+        q = nullptr;
+    } else if (isEmptyBuild(p)) {
+        cout << "Error deleteFirstBuild: Karakter ini belum punya build." << endl;
         q = nullptr;
     } else {
         q = p->firstBuild;
@@ -228,7 +327,11 @@ void deleteFirstBuild(adrKarakter &p, adrBuild &q) {
 }
 
 void deleteLastBuild(adrKarakter &p, adrBuild &q) {
-    if (p == nullptr || isEmptyBuild(p)) {
+    if (p == nullptr) {
+        cout << "Error deleteLastBuild: Karakter tidak ditemukan (nullptr)." << endl;
+        q = nullptr;
+    } else if (isEmptyBuild(p)) {
+        cout << "Error deleteLastBuild: Karakter ini belum punya build." << endl;
         q = nullptr;
     } else {
         adrBuild temp = p->firstBuild;
@@ -247,7 +350,17 @@ void deleteLastBuild(adrKarakter &p, adrBuild &q) {
 }
 
 void deleteAfterBuild(adrKarakter &p, adrBuild prec, adrBuild &q) {
-    if (p == nullptr || isEmptyBuild(p) || prec == nullptr || prec->next == nullptr) {
+    if (p == nullptr) {
+        cout << "Error deleteAfterBuild: Karakter tidak ditemukan (nullptr)." << endl;
+        q = nullptr;
+    } else if (isEmptyBuild(p)) {
+        cout << "Error deleteAfterBuild: Karakter ini belum punya build." << endl;
+        q = nullptr;
+    } else if (prec == nullptr) {
+        cout << "Error deleteAfterBuild: Build acuan (prec) tidak valid." << endl;
+        q = nullptr;
+    } else if (prec->next == nullptr) {
+        cout << "Error deleteAfterBuild: Tidak ada build setelah acuan tersebut." << endl;
         q = nullptr;
     } else {
         q = prec->next;
@@ -260,8 +373,32 @@ void deleteAfterBuild(adrKarakter &p, adrBuild prec, adrBuild &q) {
     }
 }
 
+void deleteBuildByValue(adrKarakter &p, string namaBuild, adrBuild &q) {
+    q = nullptr;
+    if (p == nullptr) {
+        cout << "Error deleteBuildByValue: Karakter tidak ditemukan (nullptr)." << endl;
+        return;
+    }
+    if (isEmptyBuild(p)) {
+        cout << "Error deleteBuildByValue: Karakter ini belum punya build." << endl;
+        return;
+    }
+    adrBuild target = findBuild(p, namaBuild);
+    if (target == nullptr) {
+        cout << "Error deleteBuildByValue: Build '" << namaBuild << "' tidak ditemukan." << endl;
+        return;
+    }
+    if (target == p->firstBuild) {
+        deleteFirstBuild(p, q);
+    } else if (target->next == nullptr) {
+        deleteLastBuild(p, q);
+    } else {
+        deleteAfterBuild(p, target->prev, q);
+    }
+}
+
 adrBuild findBuild(adrKarakter p, string namaBuild) {
-    if (p == nullptr || isEmptyBuild(p)) {
+    if (p == nullptr || isEmptyBuild(p) || namaBuild == "") {
         return nullptr;
     }
     adrBuild temp = p->firstBuild;
@@ -276,7 +413,7 @@ adrBuild findBuild(adrKarakter p, string namaBuild) {
 
 void printBuild(adrKarakter p) {
     if (p == nullptr) {
-        cout << "Karakter tidak ditemukan." << endl;
+        cout << "Error printBuild: Karakter tidak ditemukan." << endl;
         return;
     }
     if (isEmptyBuild(p)) {
@@ -296,7 +433,7 @@ void printBuild(adrKarakter p) {
 
 void printAll(ListKarakter L) {
     if (isEmptyKarakter(L)) {
-        cout << "Data Multi Linked List kosong." << endl;
+        cout << "Data Masih Kosong." << endl;
         return;
     }
     adrKarakter p = L.first;
@@ -314,19 +451,20 @@ void printAll(ListKarakter L) {
 }
 
 int countBuild(adrKarakter p) {
+    if (p == nullptr) return 0;
     int count = 0;
-    if (p != nullptr) {
-        adrBuild q = p->firstBuild;
-        while (q != nullptr) {
-            count++;
-            q = q->next;
-        }
+    adrBuild q = p->firstBuild;
+    while (q != nullptr) {
+        count++;
+        q = q->next;
     }
     return count;
 }
 
 adrBuild getMaxDamageBuild(adrKarakter p) {
-    if (p == nullptr || isEmptyBuild(p)) return nullptr;
+    if (p == nullptr || isEmptyBuild(p)) {
+        return nullptr;
+    }
     adrBuild maxBuild = p->firstBuild;
     adrBuild q = p->firstBuild->next;
     while (q != nullptr) {
@@ -339,22 +477,41 @@ adrBuild getMaxDamageBuild(adrKarakter p) {
 }
 
 int getTotalDamageKarakter(adrKarakter p) {
+    if (p == nullptr) return 0;
     int total = 0;
-    if (p != nullptr) {
-        adrBuild q = p->firstBuild;
-        while (q != nullptr) {
-            total += q->info.totalDamage;
-            q = q->next;
-        }
+    adrBuild q = p->firstBuild;
+    while (q != nullptr) {
+        total += q->info.totalDamage;
+        q = q->next;
     }
     return total;
 }
 
+void tampilkanMenu() {
+    cout << "\n=== GAME CHARACTER BUILD MANAGEMENT ===" << endl;
+    cout << "1.  Muat Data Uji Otomatis" << endl;
+    cout << "2.  Tambah Karakter" << endl;
+    cout << "3.  Tampilkan Semua Karakter" << endl;
+    cout << "4.  Cari Karakter berdasarkan ID" << endl;
+    cout << "5.  Hapus Karakter berdasarkan ID" << endl;
+    cout << "6.  Tambah Build ke Karakter" << endl;
+    cout << "7.  Cari & Tampilkan Build Karakter" << endl;
+    cout << "8.  Hapus Build berdasarkan Nama" << endl;
+    cout << "9.  Tampilkan Seluruh Karakter & Build" << endl;
+    cout << "10. Rekap Statistik Build Karakter" << endl;
+    cout << "0.  Keluar" << endl;
+}
+
 void loadDataUji(ListKarakter &L) {
-    adrKarakter k1 = createElemenKarakter(101, "Arthur", "Tank", 40);
-    adrKarakter k2 = createElemenKarakter(102, "Lyra", "Mage", 35);
-    adrKarakter k3 = createElemenKarakter(103, "Kael", "Assassin", 38);
-    adrKarakter k4 = createElemenKarakter(104, "Freya", "Support", 30);
+    if (L.nextId > 101) {
+        cout << "Data uji hanya dapat dimuat saat belum ada karakter yang dibuat!" << endl;
+        return;
+    }
+
+    adrKarakter k1 = createElemenKarakter("Arthur", "Tank", 40);
+    adrKarakter k2 = createElemenKarakter("Lyra", "Mage", 35);
+    adrKarakter k3 = createElemenKarakter("Kael", "Assassin", 38);
+    adrKarakter k4 = createElemenKarakter("Freya", "Support", 30);
 
     insertLastKarakter(L, k1);
     insertLastKarakter(L, k2);
@@ -369,21 +526,5 @@ void loadDataUji(ListKarakter &L) {
 
     insertLastBuild(k3, createElemenBuild("Crit", "Belati-Bayangan", 6100));
 
-    cout << "Data uji awal (4 karakter, 5 build) berhasil dimuat!" << endl;
-}
-
-void tampilkanMenu() {
-    cout << "\n=== GAME CHARACTER BUILD MANAGEMENT ===" << endl;
-    cout << "1.  Muat Data Uji Otomatis (C.2 & C.4)" << endl;
-    cout << "2.  Tambah Karakter (First / Last / After)" << endl;
-    cout << "3.  Tampilkan Semua Karakter (printKarakter)" << endl;
-    cout << "4.  Cari Karakter berdasarkan ID (findKarakter)" << endl;
-    cout << "5.  Hapus Karakter (First / Last / After)" << endl;
-    cout << "6.  Tambah Build ke Karakter (First / Last / After)" << endl;
-    cout << "7.  Cari & Tampilkan Build Karakter (findBuild & printBuild)" << endl;
-    cout << "8.  Hapus Build dari Karakter (First / Last / After)" << endl;
-    cout << "9.  Tampilkan Seluruh Struktur MLL (printAll)" << endl;
-    cout << "10. Rekap Statistik Build Karakter (Fitur Tambahan)" << endl;
-    cout << "0.  Keluar" << endl;
-    cout << "Pilih menu: ";
+    cout << "Data uji awal berhasil dimuat!" << endl;
 }
